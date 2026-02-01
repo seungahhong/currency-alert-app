@@ -33,12 +33,13 @@ export default function CountryRatesScreen() {
 
     const onChangeSearch = (query: string) => {
         setSearchQuery(query);
+        const trimmedQuery = query.trim().toLowerCase();
         if (rates) {
-            if (!query) {
+            if (!trimmedQuery) {
                 setFilteredRates(rates);
             } else {
                 const filtered = Object.keys(rates).reduce((acc, key) => {
-                    if (key.toLowerCase().includes(query.toLowerCase())) {
+                    if (key.toLowerCase().includes(trimmedQuery)) {
                         acc[key] = rates[key];
                     }
                     return acc;

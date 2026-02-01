@@ -13,7 +13,7 @@
     "save": "保存",
     "delete": "削除",
     "edit": "編集",
-    "currency": "通貨",
+    "currency": "為替レート",
     "enabled": "有効",
     "no_alerts": "アラートが設定されていません",
     "add_alert_hint": "+ ボタンをタップしてアラートを追加します。",

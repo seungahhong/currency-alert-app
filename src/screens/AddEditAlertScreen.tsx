@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { View, StyleSheet, Alert, FlatList, TouchableOpacity } from 'react-native';
-import { TextInput, Button, Text, Surface, Portal, Modal, Searchbar, List, Divider } from 'react-native-paper';
+import { TextInput, Button, Text, Surface, Portal, Modal, Searchbar, List, Divider, IconButton } from 'react-native-paper';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { loadAlerts, saveAlerts, AlertConfig } from '../storage/settings';
 import { checkAlertsAndNotify } from '../utils/alertLogic';
@@ -51,7 +51,7 @@ export default function AddEditAlertScreen() {
     }, [alertId]);
 
     const filteredCurrencies = availableCurrencies.filter(code =>
-        code.toLowerCase().includes(searchQuery.toLowerCase())
+        code.toLowerCase().includes(searchQuery.trim().toLowerCase())
     );
 
     const handleSave = async () => {
@@ -136,29 +136,38 @@ export default function AddEditAlertScreen() {
                 <Modal
                     visible={isModalVisible}
                     onDismiss={() => setModalVisible(false)}
-                    contentContainerStyle={styles.modalContent}
+                    contentContainerStyle={styles.modalContainer}
                 >
-                    <Text variant="titleMedium" style={styles.modalTitle}>{t('currency')}</Text>
-                    <Searchbar
-                        placeholder={t('search_placeholder', 'Search...')}
-                        onChangeText={setSearchQuery}
-                        value={searchQuery}
-                        style={styles.searchBar}
-                    />
-                    <FlatList
-                        data={filteredCurrencies}
-                        keyExtractor={(item) => item}
-                        renderItem={({ item }) => (
-                            <List.Item
-                                title={`${getFlag(item)} ${item}`}
-                                onPress={() => selectCurrency(item)}
-                                right={props => currency === item ? <List.Icon {...props} icon="check" /> : null}
+                    <Surface style={styles.modalContent} elevation={5}>
+                        <View style={styles.modalHeader}>
+                            <Text variant="titleLarge" style={styles.modalTitle}>{t('currency')}</Text>
+                            <IconButton
+                                icon="close"
+                                size={24}
+                                onPress={() => setModalVisible(false)}
+                                style={styles.closeIcon}
                             />
-                        )}
-                        ItemSeparatorComponent={Divider}
-                        style={styles.list}
-                    />
-                    <Button onPress={() => setModalVisible(false)}>{t('close')}</Button>
+                        </View>
+                        <Searchbar
+                            placeholder={t('search_placeholder', 'Search...')}
+                            onChangeText={setSearchQuery}
+                            value={searchQuery}
+                            style={styles.searchBar}
+                        />
+                        <FlatList
+                            data={filteredCurrencies}
+                            keyExtractor={(item) => item}
+                            renderItem={({ item }) => (
+                                <List.Item
+                                    title={`${getFlag(item)} ${item}`}
+                                    onPress={() => selectCurrency(item)}
+                                    right={props => currency === item ? <List.Icon {...props} icon="check" /> : null}
+                                />
+                            )}
+                            ItemSeparatorComponent={Divider}
+                            style={styles.list}
+                        />
+                    </Surface>
                 </Modal>
             </Portal>
         </View>
@@ -180,16 +189,31 @@ const styles = StyleSheet.create({
     button: {
         marginTop: 10,
     },
+    modalContainer: {
+        justifyContent: 'flex-end',
+        margin: 0,
+        flex: 1,
+    },
     modalContent: {
         backgroundColor: 'white',
-        padding: 20,
-        margin: 20,
-        borderRadius: 10,
-        maxHeight: '80%',
+        paddingHorizontal: 20,
+        paddingTop: 10,
+        paddingBottom: 40,
+        borderTopLeftRadius: 20,
+        borderTopRightRadius: 20,
+        height: '80%',
+    },
+    modalHeader: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        marginBottom: 10,
     },
     modalTitle: {
-        marginBottom: 15,
-        textAlign: 'center',
+        fontWeight: 'bold',
+    },
+    closeIcon: {
+        margin: 0,
     },
     searchBar: {
         marginBottom: 10,
